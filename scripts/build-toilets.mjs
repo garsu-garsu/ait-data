@@ -555,7 +555,12 @@ async function main() {
 
   writeFileSync(
     META_FILE,
-    JSON.stringify({ generatedAt: new Date().toISOString(), total, cells: cells.size }),
+    JSON.stringify({
+      updatedAt: kstNow(),
+      toiletCount: total,
+      cellCount: cells.size,
+      source: "행정안전부 전국공중화장실표준데이터",
+    }),
   );
 
   console.log(`화장실 ${total}건 / 격자 ${cells.size}칸 저장`);
@@ -575,6 +580,16 @@ function isKoreaCoord(lat, lng) {
 }
 
 const round6 = (n) => Math.round(n * 1e6) / 1e6;
+
+/** 러너 시간대와 상관없이 한국시간 "+09:00" ISO 문자열을 만들어요. 앱 화면에 그대로 나갑니다. */
+function kstNow() {
+  const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return (
+    `${kst.getUTCFullYear()}-${p(kst.getUTCMonth() + 1)}-${p(kst.getUTCDate())}` +
+    `T${p(kst.getUTCHours())}:${p(kst.getUTCMinutes())}:${p(kst.getUTCSeconds())}+09:00`
+  );
+}
 
 /** 오픈API 응답을 눈으로 확인해요. 필드명이 다르면 API_FIELD 만 고치면 됩니다. */
 async function probe() {
