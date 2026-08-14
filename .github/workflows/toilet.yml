@@ -1,0 +1,38 @@
+name: 화장실 격자 갱신
+
+on:
+  schedule:
+    # 매달 1일 KST 03:00 = UTC 전날 18:00
+    - cron: "0 18 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 화장실 격자 만들기
+        env:
+          DATA_KEY: ${{ secrets.DATA_KEY }}
+          VWORLD_KEY: ${{ secrets.VWORLD_KEY }}
+        run: node scripts/build-toilets.mjs
+
+      - name: 바뀐 게 있으면 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .geocache.json docs/toilet
+          if git diff --cached --quiet; then
+            echo "바뀐 게 없어요, 커밋 안 함"
+          else
+            git commit -m "chore: 화장실 격자 갱신 $(date -u +%Y-%m-%d)"
+            git push
+          fi
