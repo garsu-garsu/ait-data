@@ -19,11 +19,27 @@ jobs:
         with:
           node-version: 22
 
+      - name: 화장실 원본 CSV 받기
+        run: |
+          # data.go.kr 은 이 데이터셋을 오픈API로 안 주고 localdata.go.kr 파일로만 줘요.
+          # 이 주소는 봇 UA/헤더가 없으면 403 을 뱉어서 브라우저처럼 흉내냅니다.
+          curl -fsSL \
+            -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" \
+            -H "Accept-Language: ko-KR,ko;q=0.9" \
+            -e "https://file.localdata.go.kr/file/public_restroom_info/info" \
+            -o toilets.csv \
+            "https://file.localdata.go.kr/file/download/public_restroom_info/info"
+          # 정상 CSV 는 16MB 안팎이에요. 막히면 에러 페이지라 훨씬 작습니다.
+          size=$(stat -c%s toilets.csv)
+          if [ "$size" -lt 10000000 ]; then
+            echo "CSV 가 너무 작아요 ($size bytes) — 다운로드가 막혔을 수 있어요."
+            exit 1
+          fi
+
       - name: 화장실 격자 만들기
         env:
-          DATA_KEY: ${{ secrets.DATA_KEY }}
           VWORLD_KEY: ${{ secrets.VWORLD_KEY }}
-        run: node scripts/build-toilets.mjs
+        run: node scripts/build-toilets.mjs toilets.csv
 
       - name: 바뀐 게 있으면 커밋
         run: |
