@@ -2,8 +2,8 @@ name: 화장실 격자 갱신
 
 on:
   schedule:
-    # 매달 1일 KST 03:00 = UTC 전날 18:00
-    - cron: "0 18 1 * *"
+    # UTC 0시 1일 = KST 오전 9시 1일. 날짜가 안 넘어가게 이 시각으로 맞춰요.
+    - cron: "0 0 1 * *"
   workflow_dispatch:
 
 permissions:
